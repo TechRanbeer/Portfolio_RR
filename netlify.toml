@@ -1,12 +1,8 @@
 [build]
-  # Vite build command
   command = "npm run build"
-  # Vite outputs to dist by default
   publish = "dist"
 
-# SPA fallback - redirect all requests to index.html for client-side routing
-# This enables direct navigation to /admin and page refresh without 404 errors
-# The 200 status code serves index.html while preserving the URL
+# SPA fallback for client-side routing
 [[redirects]]
   from = "/*"
   to = "/index.html"
@@ -16,24 +12,20 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    # Prevent clickjacking
     X-Frame-Options = "DENY"
-    # Prevent MIME type sniffing
     X-Content-Type-Options = "nosniff"
-    # Enable XSS protection
-    X-XSS-Protection = "1; mode=block"
-    # Referrer policy for privacy
     Referrer-Policy = "strict-origin-when-cross-origin"
-    # Permissions policy - restrict sensitive features
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 
-# Cache static assets aggressively
+# Cache static bundled assets aggressively
 [[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Prevent caching of index.html to ensure fresh deploys
+# Never cache index.html so updates ship immediately
 [[headers]]
   for = "/index.html"
   [headers.values]

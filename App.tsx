@@ -1,218 +1,297 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Menu, X, LogOut, Loader2, LayoutDashboard
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
 
-// Pages
 import Home from './pages/Home';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
-import ChatAssistant from './pages/ChatAssistant';
-import Login from './pages/Login';
-import AdminDashboard from './pages/admin/Dashboard';
-import AdminProjects from './pages/admin/AdminProjects';
-import AdminResume from './pages/admin/AdminResume';
-import AdminCertificates from './pages/admin/AdminCertificates';
-import AdminSettings from './pages/admin/AdminSettings';
-import AiInspector from './pages/admin/AiInspector';
 import Resume from './pages/Resume';
 import Certificates from './pages/Certificates';
 import Thanks from './pages/Thanks';
-import CloudBackground from './components/ui/CloudBackground';
 import { LoadingScreen } from './components/ui/LoadingScreen';
-
-// Services
-import { Project, Blog, Experience, SiteConfig, Certificate } from './types';
-import { storageService } from './services/storageService';
-import { authService } from './services/authService';
-
-const AdminGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  
-  useEffect(() => {
-    const check = async () => {
-      const auth = await authService.isAuthenticated();
-      setIsAuthenticated(auth);
-    };
-    check();
-  }, []);
-
-  if (isAuthenticated === null) return <div className="h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-cyan-500" /></div>;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
-  return <>{children}</>;
-};
+import { ContactModal } from './components/ui/ContactModal';
+import { PROFILE } from './data/portfolio';
+import { safeHref } from './lib/utils';
 
 const App: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [experience, setExperience] = useState<Experience[]>([]);
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-  const [siteConfig, setSiteConfig] = useState<SiteConfig | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingSequenceComplete, setLoadingSequenceComplete] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const loadData = async () => {
-    try {
-      const admin = await authService.isAdmin();
-      setIsAdmin(admin);
-      
-      const [p, b, e, c, s] = await Promise.all([
-        storageService.getProjects(),
-        Promise.resolve(storageService.getBlogs()),
-        storageService.getExperience(),
-        storageService.getCertificates(),
-        storageService.getSiteConfig()
-      ]);
-      
-      setProjects(p);
-      setBlogs(b);
-      setExperience(e);
-      setCertificates(c);
-      setSiteConfig(s);
-    } catch (err) {
-      console.error("Hydration Error:", err);
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileMenuOpen]);
+
+  const handleExperienceNav = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    const scrollToSection = () => {
+      const el = document.getElementById('experience');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(scrollToSection, 80);
+    } else {
+      scrollToSection();
     }
   };
 
-  useEffect(() => {
-    loadData();
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
-
-  const handleLogout = async () => {
-    await authService.logout();
-    setIsAdmin(false);
-    navigate('/');
-  };
-
-  if (!loadingSequenceComplete) {
-    return <LoadingScreen onComplete={() => setLoadingSequenceComplete(true)} />;
-  }
-
-  if (isLoading) return <div className="h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-cyan-500" size={32} /></div>;
-
-  const navLinks = [
-    { name: 'Projects', path: '/projects' },
-    { name: 'Resume', path: '/resume' },
-    { name: 'Certificates', path: '/certificates' },
-    { name: 'AI', path: '/chat' },
-  ];
-
-  const isHome = location.pathname === '/';
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-400 selection:bg-cyan-500/30 overflow-x-hidden font-sans">
-      <CloudBackground />
-      
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isHome ? 'h-24' : 'h-20 bg-slate-950/80 backdrop-blur-xl border-b border-white/5'}`}>
-        <div className="max-w-7xl mx-auto px-6 h-full flex justify-between items-center">
-          <Link to="/" className="flex items-center">
-            <span className="text-white font-black text-2xl uppercase tracking-tighter leading-none">
-              RANBEER<span className="text-cyan-500">RAJA</span>
-            </span>
+    <div className="min-h-screen bg-[#090b0e] text-[#9aa5b4] flex flex-col">
+      <AnimatePresence>
+        {!introComplete && (
+          <LoadingScreen onComplete={() => setIntroComplete(true)} />
+        )}
+      </AnimatePresence>
+
+      {/* Top Bar — 3-zone contract */}
+      <header className="sticky top-0 z-40 h-16 bg-[#090b0e]/90 backdrop-blur-md border-b border-[#232933] no-print">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+          <Link
+            to="/"
+            className="font-display font-bold text-lg tracking-tight text-[#f1f5f9] whitespace-nowrap shrink-0 hover:text-white transition-colors"
+          >
+            {PROFILE.fullName}
           </Link>
 
-          <div className="hidden md:flex items-center space-x-10">
-            {navLinks.map((l) => (
-              <Link 
-                key={l.path} 
-                to={l.path} 
-                className={`text-[10px] font-black uppercase tracking-[0.2em] transition-premium hover:text-white ${location.pathname === l.path ? 'text-white border-b-2 border-cyan-500 pb-1' : 'text-slate-500'}`}
-              >
-                {l.name}
-              </Link>
-            ))}
-            {isAdmin && (
-              <div className="flex items-center space-x-6 border-l border-white/10 pl-6 ml-2">
-                <Link to="/admin" className="text-cyan-400 hover:text-white transition-premium"><LayoutDashboard size={18} /></Link>
-                <button onClick={handleLogout} className="text-slate-500 hover:text-red-400 transition-premium"><LogOut size={18} /></button>
-              </div>
-            )}
-          </div>
-
-          <button className="md:hidden text-white p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </nav>
-
-      <AnimatePresence mode="wait">
-        {mobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, x: '100%' }} 
-            animate={{ opacity: 1, x: 0 }} 
-            exit={{ opacity: 0, x: '100%' }} 
-            className="fixed inset-0 z-40 bg-slate-950 flex flex-col justify-center items-center space-y-8 md:hidden p-6"
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-7 text-sm font-medium"
           >
-            {navLinks.map((l) => (
-              <Link 
-                key={l.path} 
-                to={l.path} 
-                onClick={() => setMobileMenuOpen(false)} 
-                className="text-4xl font-black uppercase tracking-tighter text-white hover:text-cyan-400"
+            <Link
+              to="/projects"
+              className={`whitespace-nowrap shrink-0 py-1 transition-colors border-b ${
+                location.pathname.startsWith('/projects')
+                  ? 'text-[#f1f5f9] border-[#ef4444]'
+                  : 'text-[#9aa5b4] border-transparent hover:text-[#f1f5f9]'
+              }`}
+            >
+              Projects
+            </Link>
+            <a
+              href="/#experience"
+              onClick={handleExperienceNav}
+              className="whitespace-nowrap shrink-0 py-1 text-[#9aa5b4] border-b border-transparent hover:text-[#f1f5f9] transition-colors"
+            >
+              Experience
+            </a>
+            <Link
+              to="/certificates"
+              className={`whitespace-nowrap shrink-0 py-1 transition-colors border-b ${
+                location.pathname === '/certificates'
+                  ? 'text-[#f1f5f9] border-[#ef4444]'
+                  : 'text-[#9aa5b4] border-transparent hover:text-[#f1f5f9]'
+              }`}
+            >
+              Credentials
+            </Link>
+            <Link
+              to="/resume"
+              className={`whitespace-nowrap shrink-0 py-1 transition-colors border-b ${
+                location.pathname === '/resume'
+                  ? 'text-[#f1f5f9] border-[#ef4444]'
+                  : 'text-[#9aa5b4] border-transparent hover:text-[#f1f5f9]'
+              }`}
+            >
+              Resume
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="hidden md:inline-flex items-center justify-center px-4 py-2 bg-[#f1f5f9] text-[#090b0e] hover:bg-[#dc2626] hover:text-white text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              Contact
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#f1f5f9] hover:bg-[#171b22] transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-[#090b0e] md:hidden flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <div className="h-16 px-4 flex items-center justify-between border-b border-[#232933]">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-display font-bold text-lg tracking-tight text-[#f1f5f9]"
               >
-                {l.name}
+                {PROFILE.fullName}
               </Link>
-            ))}
-            {isAdmin && (
-              <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="text-cyan-400 text-2xl font-black uppercase tracking-tighter">
-                Dashboard
-              </Link>
-            )}
-            <button onClick={() => setMobileMenuOpen(false)} className="mt-12 text-slate-500"><X size={48} /></button>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#f1f5f9] hover:bg-[#171b22]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 flex flex-col justify-center px-6 gap-2">
+              {[
+                { label: 'Home', to: '/' },
+                { label: 'Projects', to: '/projects' },
+                { label: 'Credentials', to: '/certificates' },
+                { label: 'Resume', to: '/resume' },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`font-display text-3xl font-bold tracking-tight py-3 transition-colors ${
+                    location.pathname === item.to
+                      ? 'text-[#ef4444]'
+                      : 'text-[#f1f5f9] hover:text-[#ef4444]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <a
+                href="/#experience"
+                onClick={handleExperienceNav}
+                className="font-display text-3xl font-bold tracking-tight py-3 text-[#f1f5f9] hover:text-[#ef4444] transition-colors"
+              >
+                Experience
+              </a>
+
+              <div className="pt-8">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setContactOpen(true);
+                  }}
+                  className="w-full py-3.5 px-6 bg-[#f1f5f9] text-[#090b0e] hover:bg-[#dc2626] hover:text-white font-semibold rounded-lg text-base transition-colors min-h-[48px]"
+                >
+                  Contact
+                </button>
+              </div>
+            </nav>
+
+            <div className="px-6 py-6 border-t border-[#232933] text-sm text-[#9aa5b4] flex flex-wrap gap-x-6 gap-y-2">
+              <a href={safeHref(`mailto:${PROFILE.email}`)} className="hover:text-[#f1f5f9]">
+                {PROFILE.email}
+              </a>
+              <span className="font-mono tabular-nums">{PROFILE.phone}</span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main>
+      <main className="flex-1">
         <Routes>
-          <Route path="/" element={<Home projects={projects} config={siteConfig} />} />
-          <Route path="/projects" element={<Projects projects={projects} />} />
-          <Route path="/projects/:slug" element={<ProjectDetail projects={projects} />} />
-          <Route path="/chat" element={<ChatAssistant projects={projects} blogs={blogs} />} />
-          <Route path="/resume" element={<Resume experience={experience} config={siteConfig} />} />
-          <Route path="/certificates" element={<Certificates certificates={certificates} />} />
+          <Route path="/" element={<Home onOpenContact={() => setContactOpen(true)} />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route
+            path="/projects/:slug"
+            element={<ProjectDetail onOpenContact={() => setContactOpen(true)} />}
+          />
+          <Route path="/resume" element={<Resume />} />
+          <Route path="/certificates" element={<Certificates />} />
           <Route path="/thanks" element={<Thanks />} />
-          <Route path="/login" element={<Login onLoginSuccess={loadData} />} />
-          
-          <Route path="/admin" element={<AdminGuard><AdminDashboard projects={projects} /></AdminGuard>} />
-          <Route path="/admin/projects" element={<AdminGuard><AdminProjects projects={projects} onUpdate={setProjects} /></AdminGuard>} />
-          <Route path="/admin/resume" element={<AdminGuard><AdminResume experience={experience} onUpdate={setExperience} /></AdminGuard>} />
-          <Route path="/admin/certificates" element={<AdminGuard><AdminCertificates certificates={certificates} onUpdate={setCertificates} /></AdminGuard>} />
-          <Route path="/admin/settings" element={<AdminGuard><AdminSettings config={siteConfig} onUpdate={setSiteConfig} /></AdminGuard>} />
-          <Route path="/admin/ai-inspector" element={<AdminGuard><AiInspector projects={projects} /></AdminGuard>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
-      <footer className="py-20 border-t border-white/5 bg-slate-950">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-10">
-          <div className="flex flex-col items-center md:items-start">
-            <span className="text-white font-black text-2xl uppercase tracking-tighter">
-              RANBEER<span className="text-cyan-500">RAJA</span>
-            </span>
-            <span className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.3em] mt-2">
-              Engineering the Physical & Digital Frontier
-            </span>
+      <footer className="border-t border-[#232933] bg-[#090b0e] no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <p className="font-display font-bold text-[#f1f5f9] tracking-tight">
+              {PROFILE.fullName}
+            </p>
+            <p className="text-xs text-[#6e7a8a] mt-1">{PROFILE.location}</p>
           </div>
-          <div className="flex space-x-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
-            <a href={siteConfig?.social_links.github} className="hover:text-white transition-premium" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={siteConfig?.social_links.linkedin} className="hover:text-white transition-premium" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href={`mailto:${siteConfig?.contact_email}`} className="hover:text-white transition-premium">Email</a>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#9aa5b4]">
+            <a
+              href={safeHref(PROFILE.githubUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#f1f5f9] transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href={safeHref(PROFILE.linkedinUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#f1f5f9] transition-colors"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={safeHref(`mailto:${PROFILE.email}`)}
+              className="hover:text-[#f1f5f9] transition-colors"
+            >
+              Email
+            </a>
+            <a
+              href={safeHref(PROFILE.resumePdfPath)}
+              download="Ranbeer_Raja_Engineering_Resume.pdf"
+              className="hover:text-[#f1f5f9] transition-colors"
+            >
+              Resume PDF
+            </a>
+            <a
+              href={safeHref(PROFILE.portfolioPdfPath)}
+              download="Ranbeer_Raja_Engineering_Portfolio.pdf"
+              className="hover:text-[#f1f5f9] transition-colors"
+            >
+              Portfolio PDF
+            </a>
           </div>
-          <p className="text-[11px] font-mono text-slate-400 font-medium uppercase tracking-widest">
-            &copy; 2026 RANBEER RAJA
+
+          <p className="text-xs text-[#6e7a8a] tabular-nums">
+            &copy; {new Date().getFullYear()} {PROFILE.fullName}
           </p>
         </div>
       </footer>
+
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
   );
 };

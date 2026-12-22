@@ -1,164 +1,116 @@
 export enum ProjectCategory {
-  SYSTEM_DESIGN = 'System Design',
-  AI_ML = 'AI & Machine Learning',
-  FULL_STACK = 'Full Stack',
-  RESEARCH = 'Research'
+  AUTOMOTIVE_CAD = 'Automotive & CAD',
+  EMBEDDED_TELEMETRY = 'Embedded & Telemetry',
+  ROBOTICS_VISION = 'Robotics & Vision',
+  LINUX_SYSTEMS = 'Linux & Systems',
 }
 
-export type EmploymentType = 'FULL_TIME' | 'INTERN' | 'CONTRACT' | 'FREELANCE';
-export type SpecCategory = 'HOST' | 'SECURITY' | 'INFRA' | 'CUSTOM';
-
-export interface ProjectFeatureBlock {
-  id?: string;
-  project_id?: string;
-  title: string;
-  subtitle?: string;
-  description: string;
-  icon?: string;
-  image_url?: string;
-  order_index: number;
-}
-
-export interface ProjectDeploymentSpec {
-  id?: string;
-  project_id?: string;
-  category: SpecCategory;
+export interface SpecRow {
   label: string;
   value: string;
-  order_index: number;
+}
+
+export interface TechnicalSection {
+  heading: string;
+  body: string;
+  bullets?: string[];
+  callout?: {
+    label: string;
+    text: string;
+  };
+  equationLines?: string[];
+}
+
+export interface PipelineStep {
+  label: string;
+  detail?: string;
+}
+
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption: string;
 }
 
 export interface Project {
   id: string;
   slug: string;
   title: string;
-  description: string;
-  longDescription: string;
+  shortTitle: string;
   category: ProjectCategory;
-  mainTagId?: string;
-  thumbnail: string;
-  images: string[];
-  githubUrl?: string;
-  liveUrl?: string;
-  metrics: { label: string; value: string }[];
-  techStack: string[]; 
-  featureBlocks: ProjectFeatureBlock[];
-  deploymentSpecs: ProjectDeploymentSpec[];
+  year: string;
+  role: string;
+  summary: string;
   featured: boolean;
-  status: 'published' | 'draft';
-  startDate?: string;
-  endDate?: string;
-  isOngoing: boolean;
-  role?: string;
-  teamSize?: number;
-  metaTitle?: string;
-  metaDescription?: string;
-  keywords?: string[];
-  createdAt: string;
-  updatedAt?: string;
-  aiContext?: string;
-  lastAiSync?: string;
-  // New technical deep-dive fields
-  architectureImpact?: string;
-  scaleStrategyTitle?: string;
-  scaleStrategyDescription?: string;
-  latencyProfileTitle?: string;
-  latencyProfileDescription?: string;
+  thumbnail: string;
+  thumbnailAlt: string;
+  images: ProjectImage[];
+  outcomeLine?: string;
+  objective: string;
+  specs: SpecRow[];
+  pipeline?: {
+    title: string;
+    steps: PipelineStep[];
+  };
+  sections: TechnicalSection[];
+  limitations: string[];
+  tools: string[];
+  repoUrl?: string;
 }
 
-export interface MainTag {
+export interface ExperienceItem {
   id: string;
-  name: string;
+  organization: string;
+  role: string;
+  location: string;
+  period: string;
+  highlights: string[];
 }
 
-export interface TechStackTag {
-  id: string;
-  name: string;
-  category: string;
+export interface EducationItem {
+  institution: string;
+  degree: string;
+  location: string;
+  period: string;
+  details: string;
 }
 
-export interface Blog {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  author: string;
-  tags: string[];
-  readingTime: string;
-  publishedAt: string;
-  status: 'published' | 'draft';
+export interface SkillGroup {
+  label: string;
+  items: string[];
 }
 
-export interface Certificate {
+export interface CredentialItem {
   id: string;
-  slug: string;
   title: string;
   issuer: string;
-  issueDate: string;
-  expiryDate?: string;
+  date: string;
   category: string;
-  description?: string;
-  verificationUrl?: string;
-  credentialId?: string;
-  credentialUrl?: string;
-  imageUrl?: string;
-  featured: boolean;
-  status: 'published' | 'draft';
-  publishAt?: string;
-  createdAt?: string;
+  detail: string;
 }
 
-export interface Experience {
-  id: string;
-  slug?: string;
-  title: string;
-  company: string;
-  location?: string;
-  employmentType: EmploymentType;
-  startDate: string;
-  endDate?: string;
-  isCurrent: boolean;
-  achievements: string[];
-  description?: string;
-  orderIndex: number;
-}
-
-export interface SiteConfig {
-  id: number;
-  logo_line1: string;
-  logo_line2: string;
-  hero_headline_line1: string;
-  hero_headline_line2: string;
-  hero_subtitle: string;
-  contact_email: string;
-  contact_phone: string;
+export interface Profile {
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  tagline: string;
   location: string;
-  bio_summary: string;
-  social_links: {
-    github?: string;
-    linkedin?: string;
-    twitter?: string;
+  email: string;
+  phone: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  resumePdfPath: string;
+  portfolioPdfPath: string;
+  summary: string;
+  keyFacts: { value: string; label: string; context: string }[];
+  education: EducationItem[];
+  experience: ExperienceItem[];
+  skillGroups: SkillGroup[];
+  training: {
+    title: string;
+    provider: string;
+    date: string;
+    topics: string;
   };
-}
-
-export interface AnalyticsEvent {
-  id: string;
-  eventType: string;
-  payload: any;
-  createdAt: string;
-}
-
-export interface AuditLog {
-  id: string;
-  action: string;
-  actor: string;
-  details: any;
-  timestamp: string;
-}
-
-export interface ChatMessage {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: number;
+  credentials: CredentialItem[];
 }

@@ -1,344 +1,317 @@
-
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { 
-  ArrowUpRight, Cpu, Layers, Mail, LucideProps, Terminal, ShieldCheck, 
-  MessageSquare, Send, X, Check, Loader2, User, ExternalLink
-} from 'lucide-react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Project, SiteConfig } from '../types';
+import { ArrowRight, ArrowUpRight, Download, Mail, Phone } from 'lucide-react';
+import { PROFILE, PROJECTS } from '../data/portfolio';
+import { ProjectImageFrame } from '../components/ui/ProjectImageFrame';
 import Hero from '../components/ui/animated-shader-hero';
-import { useForm, ValidationError } from '@formspree/react';
-import { Capabilities } from '../components/ui/Capabilities';
-import { CareerStats } from '../components/ui/CareerStats';
+import { safeHref } from '../lib/utils';
 
 interface HomeProps {
-  projects: Project[];
-  config: SiteConfig | null;
+  onOpenContact: () => void;
 }
 
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.15 } }
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
-};
-
-const ContactModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
-  const [state, handleSubmit] = useForm("mjgerdvp");
+const Home: React.FC<HomeProps> = ({ onOpenContact }) => {
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (state.succeeded) {
-      navigate('/thanks');
-    }
-  }, [state.succeeded, navigate]);
+  const leadProject = PROJECTS[0];
+  const secondaryProjects = PROJECTS.slice(1);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-slate-950/95 backdrop-blur-md"
-          />
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95, y: 40 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 40 }}
-            className="relative w-full max-w-2xl bg-slate-900 border border-white/10 rounded-[3rem] p-10 md:p-16 shadow-[0_0_100px_rgba(0,0,0,0.5)] overflow-hidden"
-          >
-            <button 
-              onClick={onClose}
-              className="absolute top-10 right-10 text-slate-500 hover:text-white transition-premium p-2"
-            >
-              <X size={28} />
-            </button>
-
-            <div className="space-y-10">
-              <div>
-                <h3 className="text-4xl font-black text-white uppercase tracking-tighter">Deploy Inquiry</h3>
-                <p className="text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] mt-2">Initialize Professional protocol</p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label htmlFor="full-name" className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-1">Identity</label>
-                    <div className="relative">
-                      <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-700" size={16} />
-                      <input 
-                        id="full-name" 
-                        type="text" 
-                        name="name" 
-                        required 
-                        placeholder="Full Name"
-                        className="w-full bg-slate-950 border border-white/5 rounded-2xl p-5 pl-14 text-white focus:border-cyan-500/50 outline-none transition-premium text-sm font-medium"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-1">Endpoint</label>
-                    <div className="relative">
-                      <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-700" size={16} />
-                      <input 
-                        id="email" 
-                        type="email" 
-                        name="email" 
-                        required 
-                        placeholder="Email Address"
-                        className="w-full bg-slate-950 border border-white/5 rounded-2xl p-5 pl-14 text-white focus:border-cyan-500/50 outline-none transition-premium text-sm font-medium"
-                      />
-                      <ValidationError prefix="Email" field="email" errors={state.errors} className="text-red-500 text-[10px] mt-1" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="purpose" className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-1">Mission Type</label>
-                  <select 
-                    id="purpose" 
-                    name="purpose" 
-                    required
-                    className="w-full bg-slate-950 border border-white/5 rounded-2xl p-5 text-white focus:border-cyan-500/50 outline-none transition-premium text-sm font-bold uppercase tracking-widest"
-                  >
-                    <option value="Connect">Connection / Networking</option>
-                    <option value="Consult">Technical Consultation</option>
-                    <option value="Project">Project Collaboration</option>
-                    <option value="Career">Career Opportunity</option>
-                    <option value="Other">Other Inquiry</option>
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-[10px] font-black text-slate-600 uppercase tracking-widest ml-1">Specifications</label>
-                  <textarea 
-                    id="message" 
-                    name="message" 
-                    required
-                    placeholder="Details of your vision..."
-                    className="w-full h-40 bg-slate-950 border border-white/5 rounded-2xl p-6 text-slate-300 text-sm outline-none resize-none focus:border-cyan-500/50 transition-premium leading-relaxed font-medium" 
-                  />
-                  <ValidationError prefix="Message" field="message" errors={state.errors} className="text-red-500 text-[10px] mt-1" />
-                </div>
-
-                <button 
-                  type="submit" 
-                  disabled={state.submitting}
-                  className="w-full py-6 bg-white text-black font-black uppercase tracking-widest text-base rounded-2xl hover:bg-cyan-400 transition-premium flex items-center justify-center gap-3 shadow-2xl disabled:opacity-50"
-                >
-                  {state.submitting ? <Loader2 className="animate-spin" size={20} /> : <Send size={18} />}
-                  Broadcast Signal
-                </button>
-              </form>
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
-};
-
-const Home: React.FC<HomeProps> = ({ projects, config }) => {
-  const navigate = useNavigate();
-  const [isContactOpen, setIsContactOpen] = useState(false);
-  const featured = projects.filter(p => p.featured && p.status === 'published').slice(0, 3);
-
-  const expertise = [
-    { 
-      icon: <Cpu />, 
-      title: "Embedded Systems", 
-      desc: "Architecting logic on ARM and Pi-5 platforms with enterprise-grade automation protocols.",
-      code: "SYS_ARCH_v1.0.4",
-      span: "md:col-span-2"
-    },
-    { 
-      icon: <Terminal />, 
-      title: "Systems Engineering", 
-      desc: "Infrastructure ownership: Linux deployments, high-availability clusters, and secure IoT nodes.",
-      code: "NET_INFRA_STABLE",
-      span: "md:col-span-1"
-    },
-    { 
-      icon: <ShieldCheck />, 
-      title: "Mechanical Design", 
-      desc: "Full geometry ownership & ANSYS validation for high-performance chassis systems.",
-      code: "MECH_GEO_PRIME",
-      span: "md:col-span-1"
-    },
-    { 
-      icon: <Layers />, 
-      title: "Hybrid Integration", 
-      desc: "The critical interface between bare-metal hardware and modern microservice software architecture.",
-      code: "INTG_BRIDGE_OS",
-      span: "md:col-span-2"
-    }
-  ];
-
-  return (
-    <div className="relative">
-      <Hero 
-        headline={{ line1: "RANBEER", line2: "RAJA" }}
-        subtitle={config?.hero_subtitle || "Systems Specialist & Mechanical Engineer"}
+    <div className="bg-[#090b0e]">
+      {/* Original Animated Shader Hero */}
+      <Hero
+        headline={{ line1: 'RANBEER', line2: 'RAJA' }}
+        subtitle="Mechanical Engineering, Race Chassis & Embedded Systems"
         buttons={{
-          primary: { text: "The Registry", onClick: () => navigate('/projects') },
-          secondary: { text: "AI Consultant", onClick: () => navigate('/chat') }
+          primary: {
+            text: 'View Projects',
+            onClick: () => navigate('/projects'),
+          },
+          secondary: {
+            text: 'View Resume',
+            onClick: () => navigate('/resume'),
+          },
         }}
       />
 
-      <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
-
-      {/* Expertise Section - Bento Grid Technical Design */}
-      <section className="py-40 max-w-7xl mx-auto px-6 relative">
-        <motion.div 
-          initial="hidden" 
-          whileInView="show" 
-          viewport={{ once: true }}
-          variants={staggerContainer}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {expertise.map((skill, i) => (
-            <motion.div 
-              key={i} 
-              variants={itemVariants}
-              className={`${skill.span} group relative p-10 bg-slate-900/10 border border-white/5 rounded-[2.5rem] overflow-hidden backdrop-blur-xl hover:bg-slate-900/30 hover:border-white/10 transition-premium shadow-2xl`}
-            >
-              {/* Corner Metadata Brackets */}
-              <div className="absolute top-6 left-6 w-2 h-2 border-l border-t border-slate-700 group-hover:border-cyan-500 transition-colors"></div>
-              <div className="absolute top-6 right-6 w-2 h-2 border-r border-t border-slate-700 group-hover:border-cyan-500 transition-colors"></div>
-              
-              <div className="relative mb-12">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="p-4 bg-slate-950 rounded-2xl text-slate-600 group-hover:text-cyan-400 group-hover:scale-110 transition-premium border border-white/5">
-                    {React.cloneElement(skill.icon as React.ReactElement<LucideProps>, { size: 28 })}
-                  </div>
-                  <span className="font-mono text-[8px] text-slate-700 uppercase tracking-[0.4em] group-hover:text-cyan-600 transition-colors">
-                    {skill.code}
-                  </span>
-                </div>
-                
-                <h3 className="text-white font-black text-2xl mb-4 tracking-tighter uppercase leading-none">
-                  {skill.title}
-                </h3>
-                <p className="text-slate-500 text-sm leading-relaxed font-medium group-hover:text-slate-300 transition-premium max-w-sm">
-                  {skill.desc}
-                </p>
+      {/* Verified Metrics Row */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6">
+          {PROFILE.keyFacts.map((fact) => (
+            <div key={fact.label}>
+              <div className="font-mono text-2xl sm:text-3xl font-medium text-[#f1f5f9] tabular-nums tracking-tight">
+                {fact.value}
               </div>
-
-              {/* Status Indicator Bar */}
-              <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-end">
-                <div className="w-12 h-0.5 bg-slate-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-cyan-500/50 w-0 group-hover:w-full transition-all duration-700"></div>
-                </div>
+              <div className="text-sm font-medium text-[#e2e8f0] mt-1">
+                {fact.label}
               </div>
-
-              {/* Light Sweep Animation */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/5 to-transparent -translate-x-full group-hover:translate-x-full transition-all duration-1000"></div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* Featured Projects - Refined Scaling */}
-      <section className="py-48 border-y border-white/5 bg-slate-900/5 relative">
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-28 gap-10">
-            <div className="space-y-2">
-              <span className="font-mono text-[10px] text-cyan-600 uppercase tracking-[0.5em] block ml-1">Archive_Index_v2</span>
-              <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter uppercase leading-none">The Registry</h2>
+              <div className="text-xs text-[#6e7a8a] mt-0.5">
+                {fact.context}
+              </div>
             </div>
-            <Link to="/projects" className="group flex items-center space-x-6 py-6 px-12 rounded-2xl border border-white/10 bg-slate-950 hover:bg-white hover:text-black transition-premium shadow-2xl">
-              <span className="text-sm font-black uppercase tracking-widest">Access Node Database</span>
-              <ArrowUpRight size={22} className="text-cyan-400 group-hover:text-black transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </Link>
-          </div>
-
-          <motion.div 
-            variants={staggerContainer} 
-            initial="hidden" 
-            whileInView="show" 
-            viewport={{ once: true }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-20"
-          >
-            {featured.slice(0, 2).map((p) => (
-              <motion.div key={p.id} variants={itemVariants} className="group">
-                <Link to={`/projects/${p.slug}`} className="block space-y-12">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-[3.5rem] bg-slate-950 border border-white/5 shadow-2xl">
-                    <img 
-                      src={p.thumbnail} 
-                      alt={p.title} 
-                      className="w-full h-full object-cover object-center transition-all duration-1000 opacity-80 group-hover:opacity-100 group-hover:scale-105" 
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <div className="absolute top-10 right-10">
-                      <div className="w-16 h-16 bg-white text-black rounded-full flex items-center justify-center scale-0 group-hover:scale-100 transition-transform duration-500 shadow-2xl">
-                        <ArrowUpRight size={28} />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-6 px-4">
-                    <div className="flex items-center gap-4">
-                      <span className="text-[10px] font-black text-cyan-500 uppercase tracking-widest bg-cyan-500/10 px-4 py-1.5 rounded-full border border-cyan-500/20">
-                        {p.category}
-                      </span>
-                      <span className="w-12 h-px bg-slate-800"></span>
-                    </div>
-                    <h3 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase leading-none group-hover:text-cyan-400 transition-premium">
-                      {p.title}
-                    </h3>
-                    <p className="text-slate-400 text-lg font-medium leading-relaxed max-w-xl">
-                      {p.description}
-                    </p>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+          ))}
         </div>
       </section>
 
-      {/* System Capabilities & Performance Dashboard */}
-      <Capabilities mode="ai" />
-      <CareerStats mode="ai" />
-
-      {/* CTA Section - Professional & High Impact */}
-      <section className="py-60 relative">
-        <div className="max-w-6xl mx-auto px-6 relative z-10 text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="space-y-16"
-          >
-            <h2 className="text-6xl md:text-[8rem] font-black text-white tracking-tighter leading-[0.85] uppercase">
-              Ready to <br/><span className="text-cyan-500">Initialize?</span>
-            </h2>
-            
-            <p className="text-slate-400 text-2xl md:text-3xl max-w-4xl mx-auto leading-relaxed font-medium text-balance">
-              Seeking high-integrity mechanical architecture or seamless full-stack integration? Let's deploy your next vision.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-10">
-              <button 
-                onClick={() => setIsContactOpen(true)} 
-                className="w-full sm:w-auto px-20 py-8 bg-white text-black font-black uppercase tracking-widest text-base rounded-[2.5rem] hover:bg-cyan-400 transition-all hover:scale-105 shadow-2xl active:scale-95"
-              >
-                Initialize Inquiry
-              </button>
-              <Link 
-                to="/chat"
-                className="w-full sm:w-auto px-20 py-8 border border-white/10 bg-slate-900/50 text-white font-black uppercase tracking-widest text-base rounded-[2.5rem] hover:border-cyan-500/50 transition-premium flex items-center justify-center gap-4 shadow-2xl backdrop-blur-xl"
-              >
-                <MessageSquare size={24} className="text-cyan-500" /> Consult Assistant
-              </Link>
+      {/* Selected Projects Bento Grid */}
+      <section className="border-t border-[#232933] py-16 sm:py-20 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#f1f5f9]">
+                Selected Engineering Work
+              </h2>
+              <p className="text-sm sm:text-base text-[#9aa5b4] mt-2 max-w-2xl">
+                Mechanical, embedded, robotics, vision, and Linux builds with documented architecture, measured results, and stated limitations.
+              </p>
             </div>
-          </motion.div>
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f1f5f9] hover:text-[#ef4444] transition-colors whitespace-nowrap shrink-0"
+            >
+              View all 5 projects
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Wide Featured Card */}
+            <Link
+              to={`/projects/${leadProject.slug}`}
+              className="group md:col-span-2 bg-[#111419] border border-[#232933] hover:border-[#323a47] rounded-2xl overflow-hidden flex flex-col transition-colors"
+            >
+              <div className="aspect-[16/9] md:aspect-[21/10] w-full overflow-hidden border-b border-[#232933]">
+                <ProjectImageFrame
+                  src={leadProject.thumbnail}
+                  alt={leadProject.thumbnailAlt}
+                  fallbackTitle={leadProject.title}
+                  category={leadProject.category}
+                  projectId={leadProject.id}
+                  imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-4">
+                <div>
+                  <p className="text-xs text-[#9aa5b4] mb-2">
+                    {leadProject.category} <span aria-hidden="true" className="mx-1.5 text-[#6e7a8a]">·</span> {leadProject.year}
+                  </p>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#f1f5f9] group-hover:text-[#ef4444] transition-colors">
+                    {leadProject.title}
+                  </h3>
+                  <p className="text-sm text-[#9aa5b4] mt-2 leading-relaxed max-w-2xl">
+                    {leadProject.summary}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#232933] text-xs">
+                  <span className="text-[#cbd5e1] truncate">{leadProject.outcomeLine}</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-[#ef4444] whitespace-nowrap shrink-0">
+                    Read case study <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+
+            {/* Secondary projects */}
+            {secondaryProjects.map((project) => (
+              <Link
+                key={project.id}
+                to={`/projects/${project.slug}`}
+                className="group bg-[#111419] border border-[#232933] hover:border-[#323a47] rounded-2xl overflow-hidden flex flex-col transition-colors"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#232933]">
+                  <ProjectImageFrame
+                    src={project.thumbnail}
+                    alt={project.thumbnailAlt}
+                    fallbackTitle={project.shortTitle}
+                    category={project.category}
+                    projectId={project.id}
+                    imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-4">
+                  <div>
+                    <p className="text-xs text-[#9aa5b4] mb-2">
+                      {project.category} <span aria-hidden="true" className="mx-1.5 text-[#6e7a8a]">·</span> {project.year}
+                    </p>
+                    <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#f1f5f9] group-hover:text-[#ef4444] transition-colors">
+                      {project.shortTitle}
+                    </h3>
+                    <p className="text-sm text-[#9aa5b4] mt-2 leading-relaxed line-clamp-3">
+                      {project.summary}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#e2e8f0] group-hover:text-[#ef4444] transition-colors">
+                    Read case study <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Experience & Education */}
+      <section
+        id="experience"
+        className="border-t border-[#232933] py-16 sm:py-20 lg:py-24 scroll-mt-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div className="lg:col-span-4 space-y-6">
+            <div>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#f1f5f9]">
+                Experience &amp; Education
+              </h2>
+              <p className="text-sm sm:text-base text-[#9aa5b4] mt-3 leading-relaxed">
+                Formula/MotoStudent motorsport engineering and EV powertrain compliance alongside B.Tech coursework in Mumbai.
+              </p>
+            </div>
+
+            {PROFILE.education.map((edu) => (
+              <div key={edu.institution} className="pt-6 border-t border-[#232933]">
+                <p className="font-mono text-xs text-[#9aa5b4] tabular-nums">
+                  {edu.period} <span aria-hidden="true" className="mx-1.5 text-[#6e7a8a]">·</span> {edu.location}
+                </p>
+                <h3 className="font-display text-lg font-bold text-[#f1f5f9] mt-1.5">
+                  {edu.institution}
+                </h3>
+                <p className="text-sm font-medium text-[#e2e8f0] mt-1">
+                  {edu.degree}
+                </p>
+                <p className="text-sm text-[#9aa5b4] mt-2 leading-relaxed">
+                  {edu.details}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-8 divide-y divide-[#232933] border-y border-[#232933]">
+            {PROFILE.experience.map((item) => (
+              <article key={item.id} className="py-8 first:pt-6 last:pb-6 lg:first:pt-0 lg:border-t-0">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#f1f5f9]">
+                    {item.organization}
+                  </h3>
+                  <span className="font-mono text-xs text-[#9aa5b4] tabular-nums whitespace-nowrap">
+                    {item.period}
+                  </span>
+                </div>
+                <p className="text-sm font-medium text-[#ef4444] mt-1">
+                  {item.role} <span aria-hidden="true" className="mx-1.5 text-[#6e7a8a]">·</span> <span className="text-[#9aa5b4] font-normal">{item.location}</span>
+                </p>
+                <ul className="mt-4 space-y-2.5 text-sm sm:text-[15px] text-[#cbd5e1] leading-relaxed">
+                  {item.highlights.map((bullet, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#6e7a8a] shrink-0 mt-2.5"
+                        aria-hidden="true"
+                      />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Technical Skills & Training */}
+      <section className="border-t border-[#232933] py-16 sm:py-20 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#f1f5f9]">
+                Technical Skills &amp; Training
+              </h2>
+              <p className="text-sm sm:text-base text-[#9aa5b4] mt-2">
+                Core tooling across mechanical CAD/FEA, embedded hardware, and Linux systems.
+              </p>
+            </div>
+            <Link
+              to="/certificates"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f1f5f9] hover:text-[#ef4444] transition-colors whitespace-nowrap shrink-0"
+            >
+              View credentials
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 pb-10 border-b border-[#232933]">
+            {PROFILE.skillGroups.map((group) => (
+              <div key={group.label} className="space-y-3">
+                <h3 className="font-display text-base font-bold text-[#f1f5f9]">
+                  {group.label}
+                </h3>
+                <p className="text-sm text-[#9aa5b4] leading-7">
+                  {group.items.join(' · ')}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-8 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#f1f5f9]">
+                {PROFILE.training.title}
+              </h3>
+              <p className="text-sm text-[#9aa5b4] mt-1">
+                {PROFILE.training.provider} <span aria-hidden="true" className="mx-1.5 text-[#6e7a8a]">·</span> {PROFILE.training.topics}
+              </p>
+            </div>
+            <span className="font-mono text-xs text-[#9aa5b4] tabular-nums whitespace-nowrap shrink-0">
+              {PROFILE.training.date}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Band */}
+      <section className="border-t border-[#232933] py-16 sm:py-20 lg:py-24 bg-[#111419]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#f1f5f9]">
+              Available for engineering internships and hardware collaborations.
+            </h2>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#9aa5b4]">
+              <a
+                href={safeHref(`mailto:${PROFILE.email}`)}
+                className="inline-flex items-center gap-2 hover:text-[#f1f5f9] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#ef4444]" aria-hidden="true" />
+                {PROFILE.email}
+              </a>
+              <a
+                href={safeHref(`tel:${PROFILE.phone.replace(/\s+/g, '')}`)}
+                className="inline-flex items-center gap-2 hover:text-[#f1f5f9] transition-colors font-mono tabular-nums"
+              >
+                <Phone className="w-4 h-4 text-[#ef4444]" aria-hidden="true" />
+                {PROFILE.phone}
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#f1f5f9] text-[#090b0e] hover:bg-[#dc2626] hover:text-white text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[44px]"
+            >
+              Send a Message
+            </button>
+            <a
+              href={safeHref(PROFILE.portfolioPdfPath)}
+              download="Ranbeer_Raja_Engineering_Portfolio.pdf"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#323a47] text-[#f1f5f9] hover:border-[#ef4444] hover:text-[#ef4444] text-sm font-medium rounded-lg transition-colors whitespace-nowrap min-h-[44px]"
+            >
+              <Download className="w-4 h-4" />
+              Portfolio PDF
+            </a>
+            <Link
+              to="/resume"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#323a47] text-[#f1f5f9] hover:border-[#ef4444] hover:text-[#ef4444] text-sm font-medium rounded-lg transition-colors whitespace-nowrap min-h-[44px]"
+            >
+              View Resume
+            </Link>
+          </div>
         </div>
       </section>
     </div>

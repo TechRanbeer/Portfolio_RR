@@ -17,5 +17,5 @@
     "jsx": "react-jsx",
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "App.tsx", "index.tsx", "pages", "components", "services", "types.ts", "constants.tsx"]
+  "include": ["src", "data", "lib", "App.tsx", "index.tsx", "pages", "components", "types.ts", "constants.tsx"]
 }

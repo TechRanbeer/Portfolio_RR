@@ -1,65 +1,73 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { cn } from '../../lib/utils';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 interface LoadingScreenProps {
   onComplete: () => void;
 }
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
-  const [step, setStep] = useState(0);
-  const sequence = [
-    "Initializing Engineering System...",
-    "Loading Modules...",
-    "Mechanical ✓",
-    "Robotics ✓",
-    "ML Systems ✓",
-    "Finalizing Interface..."
-  ];
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (step < sequence.length) {
-      const timer = setTimeout(() => {
-        setStep(s => s + 1);
-      }, 600);
-      return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => {
-        onComplete();
-      }, 800);
-      return () => clearTimeout(timer);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      onComplete();
+      return;
     }
-  }, [step, onComplete, sequence.length]);
+
+    const start = performance.now();
+    const duration = 850;
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const pct = Math.min(100, (elapsed / duration) * 100);
+      setProgress(pct);
+      if (elapsed < duration) {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        onComplete();
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black flex items-center justify-center font-mono text-sm tracking-widest">
-      <div className="w-full max-w-md px-8">
-        <div className="space-y-2">
-          {sequence.slice(0, step + 1).map((text, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              className={cn(
-                "flex items-center gap-3",
-                i === sequence.length - 1 ? "text-blue-400" : "text-white/60"
-              )}
-            >
-              <span className="text-[10px] opacity-30">[{String(i).padStart(2, '0')}]</span>
-              <span>{text}</span>
-            </motion.div>
-          ))}
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      onClick={onComplete}
+      role="status"
+      aria-label="Loading Ranbeer Raja portfolio"
+      className="fixed inset-0 z-50 bg-[#090b0e] flex flex-col items-center justify-center px-6 select-none cursor-pointer"
+    >
+      <div className="w-full max-w-xs sm:max-w-sm">
+        <div className="flex items-baseline justify-between gap-4 mb-4">
+          <span className="font-display font-bold text-xl sm:text-2xl tracking-tight text-[#f1f5f9]">
+            Ranbeer Raja
+          </span>
+          <span className="font-mono text-xs tabular-nums text-[#9aa5b4]">
+            {Math.round(progress)}%
+          </span>
         </div>
-        
-        <div className="mt-8 h-[1px] w-full bg-white/10 relative overflow-hidden">
-          <motion.div 
-            className="absolute inset-y-0 left-0 bg-blue-500"
-            initial={{ width: "0%" }}
-            animate={{ width: `${(step / sequence.length) * 100}%` }}
-            transition={{ duration: 0.5 }}
+
+        <div className="h-[2px] w-full bg-[#232933] overflow-hidden rounded-full">
+          <div
+            className="h-full bg-[#ef4444] transition-transform duration-75 origin-left"
+            style={{ transform: `scaleX(${progress / 100})` }}
           />
         </div>
+
+        <p className="mt-4 text-xs text-[#6e7a8a] tracking-wide">
+          Mechanical &amp; Embedded Systems
+        </p>
       </div>
-    </div>
+    </motion.div>
   );
 };

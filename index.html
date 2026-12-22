@@ -1,87 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ranbeer Raja | Software Engineer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Plus Jakarta Sans', 'sans-serif'],
-              mono: ['JetBrains Mono', 'monospace'],
-            },
-            colors: {
-              slate: {
-                950: '#020617',
-                900: '#0f172a',
-                800: '#1e293b',
-              },
-              cyan: {
-                400: '#22d3ee',
-                500: '#06b6d4',
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-      body { 
-        background-color: #020617;
-        color: #94a3b8;
-        line-height: 1.6;
-      }
-      
-      .text-balance { text-wrap: balance; }
-      
-      /* Smooth transitions for interactive elements */
-      .transition-premium {
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      /* Refined shadows instead of glowing borders */
-      .shadow-soft {
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      }
-
-      /* Custom scrollbar */
-      ::-webkit-scrollbar { width: 5px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
-      ::-webkit-scrollbar-thumb:hover { background: #334155; }
-
-      @media print {
-        nav, footer, .no-print, canvas, button { display: none !important; }
-        body { background: white !important; color: black !important; padding: 0 !important; }
-        .text-white { color: black !important; }
-        .border-white\/5 { border-color: #e2e8f0 !important; }
-      }
-    </style>
-<script type="importmap">
-{
-  "imports": {
-    "@google/genai": "https://esm.sh/@google/genai@^1.41.0",
-    "framer-motion": "https://esm.sh/framer-motion@^12.34.0",
-    "lucide-react": "https://esm.sh/lucide-react@^0.564.0",
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "react-dom": "https://esm.sh/react-dom@^19.2.4",
-    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
-    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@^2.95.3",
-    "@formspree/react": "https://esm.sh/@formspree/react@^3.0.0?deps=react@^19.2.4,react-dom@^19.2.4"
-  }
-}
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranbeer Raja | Engineering Portfolio</title>
+  <meta name="description" content="Mechanical, automotive chassis, and embedded systems engineering portfolio of Ranbeer Raja." />
+  <meta property="og:title" content="Ranbeer Raja | Engineering Portfolio" />
+  <meta property="og:description" content="Mechanical, automotive chassis, and embedded systems engineering portfolio of Ranbeer Raja." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
-<body class="selection:bg-cyan-500/20 antialiased overflow-x-hidden">
-    <div id="root"></div>
-    <script type="module" src="./index.tsx"></script>
+<body class="selection:bg-red-500/25 selection:text-white">
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
 </body>
 </html>

@@ -1,8 +1,5 @@
 {
   "name": "Ranbeer Raja | Engineering Portfolio",
-  "description": "High-performance software engineering portfolio and technical management console.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ]
+  "description": "Mechanical, automotive chassis, and embedded systems engineering portfolio of Ranbeer Raja.",
+  "requestFramePermissions": []
 }

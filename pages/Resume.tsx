@@ -1,156 +1,227 @@
-
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Download, BookOpen, Mail, MapPin, Phone, ChevronRight, Layers } from 'lucide-react';
-import { Experience, SiteConfig } from '../types';
+import { Link } from 'react-router-dom';
+import { Download, Printer, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
+import { PROFILE, PROJECTS } from '../data/portfolio';
+import { safeHref } from '../lib/utils';
 
-interface ResumeProps {
-  experience: Experience[];
-  config: SiteConfig | null;
-}
-
-const Resume: React.FC<ResumeProps> = ({ experience, config }) => {
-  const skills = [
-    { label: "Mechanical Engineering", items: ["SolidWorks (Advanced)", "ANSYS Structural Analysis", "Chassis Geometry", "Powertrain Design", "Mechanical Testing", "FMEA", "Prototyping", "Manufacturing Processes"] },
-    { label: "Software & Systems", items: ["Linux (CLI)", "Docker", "Raspberry Pi", "NAS Infrastructure", "Networking", "Tailscale", "API Integration"] },
-    { label: "Programming & Data", items: ["Java (Swing, JDBC)", "MySQL", "React", "TypeScript", "Data Analysis", "AI/ML", "Rapid Prototyping", "Full-Stack Development", "Netlify Deployment"] }
-  ];
-
-  const handleGeneratePDF = () => {
-    // Correct way to trigger a file download from the public folder
-    const resumeUrl = '/Ranbeer_Raja_Resume.pdf';
-    const link = document.createElement('a');
-    link.href = resumeUrl;
-    link.setAttribute('download', 'Ranbeer_Raja_Resume.pdf');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const formatDateRange = (start: string, end?: string, current?: boolean) => {
-    const s = new Date(start).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    if (current) return `${s} – Present`;
-    if (!end) return s;
-    const e = new Date(end).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    return `${s} – ${e}`;
-  };
+const Resume: React.FC = () => {
+  const highlightedProjects = PROJECTS.filter((p) =>
+    ['flash-telemetry', 'six-actuator-arm', 'ai-vision-camera', 'rpi-nas'].includes(p.id)
+  );
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-16">
-      <div className="flex justify-between items-center mb-10 no-print">
-        <h2 className="text-sm font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-          <BookOpen size={16} /> Professional Dossier
-        </h2>
-        <button 
-          onClick={handleGeneratePDF} 
-          className="px-8 py-4 bg-white text-black font-black tracking-widest rounded-2xl hover:bg-cyan-400 transition-all uppercase text-xs shadow-2xl flex items-center gap-2"
-        >
-          <Download size={18} /> Download CV
-        </button>
-      </div>
-
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }} 
-        animate={{ opacity: 1, y: 0 }} 
-        className="bg-slate-900/40 border border-white/10 rounded-[3rem] shadow-2xl overflow-hidden backdrop-blur-sm print:bg-white print:text-black print:border-none print:shadow-none print:rounded-none"
-      >
-        {/* Header */}
-        <div className="p-12 md:p-20 border-b border-white/10 bg-gradient-to-br from-white/[0.03] to-transparent print:bg-none print:p-8 print:border-b-2 print:border-slate-200">
-          <h1 className="text-7xl font-black text-white tracking-tighter uppercase leading-none print:text-black print:text-5xl mb-4 text-center md:text-left">
-            {config?.logo_line1 || 'Ranbeer'} <span className="text-cyan-500">{config?.logo_line2 || 'Raja'}</span>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 no-print">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#f1f5f9]">
+            Resume
           </h1>
-          <div className="flex flex-wrap justify-center md:justify-start gap-y-2 gap-x-6 text-slate-400 text-[10px] font-bold uppercase tracking-widest print:text-slate-600">
-             <span className="flex items-center"><Phone size={12} className="mr-2 text-cyan-500" /> {config?.contact_phone}</span>
-             <span className="text-slate-700 print:hidden">|</span>
-             <span className="flex items-center"><Mail size={12} className="mr-2 text-cyan-500" /> {config?.contact_email}</span>
-             <span className="text-slate-700 print:hidden">|</span>
-             <span className="flex items-center"><MapPin size={12} className="mr-2 text-cyan-500" /> {config?.location}</span>
-          </div>
-          <div className="mt-4 flex flex-wrap justify-center md:justify-start gap-x-6 text-[10px] font-bold uppercase tracking-widest text-cyan-500">
-            <a href={config?.social_links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">linkedin.com/in/ranbeerraja</a>
-            <span className="text-slate-700 print:hidden">|</span>
-            <a href={config?.social_links.github} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">github.com/TechRanbeer</a>
-          </div>
+          <p className="text-sm text-[#9aa5b4] mt-1">
+            View inline, print cleanly, or download the resume and full portfolio PDFs.
+          </p>
         </div>
 
-        <div className="p-12 md:p-16 space-y-16 print:p-8 print:space-y-8">
-          
-          {/* Summary */}
-          <section className="space-y-4">
-            <h2 className="text-xs font-black text-cyan-500 uppercase tracking-[0.5em] border-b border-white/10 pb-2 print:text-black print:border-slate-800">Professional Summary</h2>
-            <p className="text-slate-300 text-sm leading-relaxed text-justify print:text-slate-800">
-              {config?.bio_summary}
-            </p>
-          </section>
-
-          {/* Education */}
-          <section className="space-y-4">
-            <h2 className="text-xs font-black text-cyan-500 uppercase tracking-[0.5em] border-b border-white/10 pb-2 print:text-black print:border-slate-800">Education</h2>
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
-              <div>
-                <h3 className="text-lg font-black text-white uppercase tracking-tight print:text-black">K. J. Somaiya College of Engineering</h3>
-                <p className="text-slate-400 text-sm italic print:text-slate-700">Bachelor of Technology in Mechanical Engineering</p>
-                <p className="text-slate-500 text-xs mt-1 print:text-slate-600">Relevant Coursework: Engineering Design, Thermodynamics, Robotics and AI (Minor), Materials Science.</p>
-              </div>
-              <div className="text-right shrink-0">
-                <div className="text-[10px] font-black text-white uppercase tracking-widest print:text-black">Mumbai, India</div>
-                <div className="text-[10px] font-mono text-cyan-500 font-black uppercase tracking-widest mt-1 print:text-slate-700">Expected Apr. 2028</div>
-              </div>
-            </div>
-          </section>
-
-          {/* Experience */}
-          <section className="space-y-8">
-            <h2 className="text-xs font-black text-cyan-500 uppercase tracking-[0.5em] border-b border-white/10 pb-2 print:text-black print:border-slate-800">Experience</h2>
-            <div className="space-y-12 print:space-y-6">
-              {experience.map((exp, idx) => (
-                <div key={idx}>
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-2">
-                    <h3 className="text-lg font-black text-white uppercase tracking-tight print:text-black">{exp.company}</h3>
-                    <div className="flex items-center gap-4">
-                      <span className="text-[10px] font-black text-white uppercase tracking-widest print:text-black hidden sm:inline">{exp.location || 'Mumbai, India'}</span>
-                      <span className="text-[10px] font-mono text-cyan-500 font-black uppercase tracking-widest print:text-slate-700">{formatDateRange(exp.startDate, exp.endDate, exp.isCurrent)}</span>
-                    </div>
-                  </div>
-                  <div className="text-xs font-black text-slate-500 uppercase tracking-[0.2em] mb-4 print:text-slate-700">{exp.title}</div>
-                  <ul className="space-y-2">
-                    {exp.achievements.map((item, i) => (
-                      <li key={i} className="text-slate-400 text-sm flex items-start leading-relaxed print:text-slate-800">
-                        <ChevronRight size={14} className="text-cyan-600 mr-2 mt-1 shrink-0 print:text-black" /> 
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Technical Skills */}
-          <section className="space-y-6">
-            <h2 className="text-xs font-black text-cyan-500 uppercase tracking-[0.5em] border-b border-white/10 pb-2 print:text-black print:border-slate-800">Technical Skills</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 print:gap-4">
-              {skills.map((g, i) => (
-                <div key={i} className="space-y-3">
-                  <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2 print:text-black">
-                    <Layers size={12} className="text-cyan-500" /> {g.label}
-                  </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed print:text-slate-800">
-                    {g.items.join(", ")}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#323a47] text-[#e2e8f0] hover:border-[#ef4444] hover:text-[#ef4444] rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]"
+          >
+            <Printer className="w-4 h-4" />
+            Print
+          </button>
+          <a
+            href={safeHref(PROFILE.portfolioPdfPath)}
+            download="Ranbeer_Raja_Engineering_Portfolio.pdf"
+            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#323a47] text-[#e2e8f0] hover:border-[#ef4444] hover:text-[#ef4444] rounded-lg text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]"
+          >
+            <Download className="w-4 h-4" />
+            Portfolio PDF
+          </a>
+          <a
+            href={safeHref(PROFILE.resumePdfPath)}
+            download="Ranbeer_Raja_Engineering_Resume.pdf"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#f1f5f9] text-[#090b0e] hover:bg-[#dc2626] hover:text-white rounded-lg text-sm font-semibold transition-colors whitespace-nowrap min-h-[44px]"
+          >
+            <Download className="w-4 h-4" />
+            Resume PDF
+          </a>
         </div>
-      </motion.div>
-      
-      <div className="mt-12 text-center no-print">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
-          Last Synchronized: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-        </p>
       </div>
+
+      {/* Print-ready Resume Sheet */}
+      <article className="print-sheet bg-[#111419] border border-[#232933] rounded-2xl p-6 sm:p-10 lg:p-12 space-y-10">
+        {/* Header */}
+        <header className="print-rule pb-8 border-b border-[#232933] space-y-3">
+          <h2 className="print-ink font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#f1f5f9]">
+            {PROFILE.fullName}
+          </h2>
+          <div className="print-muted flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[#9aa5b4]">
+            <a
+              href={safeHref(`tel:${PROFILE.phone.replace(/\s+/g, '')}`)}
+              className="inline-flex items-center gap-1.5 hover:text-[#f1f5f9] font-mono tabular-nums"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#ef4444] no-print" aria-hidden="true" />
+              {PROFILE.phone}
+            </a>
+            <a
+              href={safeHref(`mailto:${PROFILE.email}`)}
+              className="inline-flex items-center gap-1.5 hover:text-[#f1f5f9]"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#ef4444] no-print" aria-hidden="true" />
+              {PROFILE.email}
+            </a>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#6e7a8a] no-print" aria-hidden="true" />
+              {PROFILE.location}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm text-[#ef4444]">
+            <a
+              href={safeHref(PROFILE.linkedinUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              linkedin.com/in/ranbeerraja
+            </a>
+            <a
+              href={safeHref(PROFILE.githubUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+            >
+              github.com/TechRanbeer
+            </a>
+          </div>
+        </header>
+
+        {/* Summary */}
+        <section className="space-y-2.5">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Professional Summary
+          </h3>
+          <p className="print-muted text-sm leading-relaxed text-[#cbd5e1]">
+            {PROFILE.summary}
+          </p>
+        </section>
+
+        {/* Education */}
+        <section className="space-y-3">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Education
+          </h3>
+          {PROFILE.education.map((edu) => (
+            <div key={edu.institution} className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <p className="print-ink font-semibold text-sm sm:text-base text-[#f1f5f9]">
+                  {edu.institution}
+                </p>
+                <span className="print-muted text-xs text-[#9aa5b4]">
+                  {edu.location} <span aria-hidden="true" className="mx-1">·</span> {edu.period}
+                </span>
+              </div>
+              <p className="print-muted text-sm text-[#e2e8f0]">{edu.degree}</p>
+              <p className="print-muted text-xs sm:text-sm text-[#9aa5b4]">
+                {edu.details}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        {/* Experience */}
+        <section className="space-y-5">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Experience
+          </h3>
+          <div className="space-y-6">
+            {PROFILE.experience.map((exp) => (
+              <div key={exp.id} className="space-y-2">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                  <div>
+                    <p className="print-ink font-semibold text-sm sm:text-base text-[#f1f5f9]">
+                      {exp.organization}
+                    </p>
+                    <p className="print-muted text-xs sm:text-sm text-[#ef4444]">
+                      {exp.role}
+                    </p>
+                  </div>
+                  <span className="print-muted text-xs font-mono tabular-nums text-[#9aa5b4] whitespace-nowrap">
+                    {exp.location} <span aria-hidden="true" className="mx-1">·</span> {exp.period}
+                  </span>
+                </div>
+                <ul className="print-muted space-y-1.5 text-sm text-[#cbd5e1] leading-relaxed list-disc pl-5">
+                  {exp.highlights.map((h, i) => (
+                    <li key={i}>{h}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Key Resume Projects */}
+        <section className="space-y-5">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Selected Projects
+          </h3>
+          <div className="space-y-5">
+            {highlightedProjects.map((p) => (
+              <div key={p.id} className="space-y-1.5">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                  <Link
+                    to={`/projects/${p.slug}`}
+                    className="print-ink inline-flex items-center gap-1 font-semibold text-sm sm:text-base text-[#f1f5f9] hover:text-[#ef4444] transition-colors"
+                  >
+                    {p.title}
+                    <ArrowUpRight className="w-3.5 h-3.5 no-print" aria-hidden="true" />
+                  </Link>
+                  <span className="print-muted text-xs font-mono tabular-nums text-[#9aa5b4] whitespace-nowrap">
+                    {p.year}
+                  </span>
+                </div>
+                <p className="print-muted text-sm text-[#cbd5e1] leading-relaxed">
+                  {p.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Technical Skills */}
+        <section className="space-y-4">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Technical Skills
+          </h3>
+          <div className="space-y-2.5 text-sm">
+            {PROFILE.skillGroups.map((g) => (
+              <p key={g.label} className="print-muted text-[#cbd5e1] leading-relaxed">
+                <strong className="print-ink text-[#f1f5f9] font-semibold">
+                  {g.label}:
+                </strong>{' '}
+                {g.items.join(', ')}
+              </p>
+            ))}
+          </div>
+        </section>
+
+        {/* Certifications & Training */}
+        <section className="space-y-3">
+          <h3 className="print-ink print-rule font-display text-sm font-bold text-[#f1f5f9] pb-1.5 border-b border-[#232933]">
+            Certifications &amp; Training
+          </h3>
+          <ul className="print-muted space-y-1.5 text-sm text-[#cbd5e1] leading-relaxed list-disc pl-5">
+            {PROFILE.credentials.map((cred) => (
+              <li key={cred.id}>
+                <strong className="print-ink text-[#f1f5f9] font-semibold">
+                  {cred.title}
+                </strong>{' '}
+                — {cred.issuer} ({cred.date})
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
     </div>
   );
 };
